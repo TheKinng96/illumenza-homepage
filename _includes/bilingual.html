@@ -1,0 +1,1 @@
+{%- assign phrases = include.t.ja | escape | split: "|" -%}<span class="lang-jp">{% if phrases.size > 1 %}{% for phrase in phrases %}<span class="nb">{{ phrase }}</span>{% endfor %}{% else %}{{ phrases[0] }}{% endif %}</span><span class="lang-en">{{ include.t.en | escape }}</span>

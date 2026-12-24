@@ -1,0 +1,91 @@
+# The four strips on the homepage, in display order. index.html renders them.
+#
+# Separate from apps.yml on purpose: that file is the blog's filter list, and
+# /blog/ shows every entry in it, so an app with no articles must not go there.
+#
+# To release an app: delete its `tag` and add `url` (and `demo_url`). The
+# buttons appear only when their link exists.
+#
+#   ink / button_ink  only for a dark strip: text colour, and text on the button
+#   |                 where a Japanese line may break (not every browser finds
+#                     word boundaries by itself); never shown
+#   screen.frame      phone or browser
+#   screen.ratio      width/height of the visible screen
+#   screen.video      with `poster`; or `images`, shown one after another
+#
+# Every screen is recorded or captured from the running product.
+- key: coupon
+  name: { ja: Illumenza Coupon, en: Illumenza Coupon }
+  audience: { ja: カラーミーショップのお店へ, en: For Color Me Shop stores }
+  text:
+    ja: 見ているだけの|お客様に、|クーポンが|当たるルーレットを。
+    en: A coupon wheel that gives browsing visitors a reason to buy.
+  color: "#fcd034"
+  url: https://coupon.illumenza.dev
+  demo_url: https://coupon.illumenza.dev/demo
+  screen:
+    frame: phone
+    ratio: 588/1168
+    label:
+      ja: ルーレットを回して、20%OFFが当たるまで
+      en: spinning the wheel and winning 20% off
+    video: /images/home/coupon.mp4
+    poster: /images/home/coupon-poster.webp
+
+- key: points
+  name: { ja: 会員ステージ, en: 会員ステージ }
+  audience: { ja: カラーミーショップのお店へ, en: For Color Me Shop stores }
+  text:
+    ja: 買った人に|マイルが貯まり、|また来る|理由になります。
+    en: Customers earn miles when they buy, and a reason to come back.
+  color: "#bfe0f5"
+  url: https://points.illumenza.dev
+  demo_url: https://points.illumenza.dev/demo
+  screen:
+    frame: phone
+    ratio: 600/1120
+    label:
+      ja: マイルをクーポンに交換するまで
+      en: exchanging miles for a coupon
+    video: /images/home/points.mp4
+    poster: /images/home/points-poster.webp
+
+- key: line
+  name: { ja: LINEショップ＆|会員証, en: LINE Shop & Member Card }
+  audience: { ja: カラーミーショップのお店へ, en: For Color Me Shop stores }
+  tag: { ja: 近日公開, en: Coming soon }
+  text:
+    ja: LINEの中で、|お買い物も|会員証も。
+    en: Shopping and a member card, right inside LINE.
+  color: "#bfe6c8"
+  screen:
+    frame: phone
+    ratio: 600/1208
+    label:
+      ja: LINEの中のショップ、注文の確認、カート
+      en: the shop inside LINE, an order check, and the cart
+    images:
+      - { src: /images/home/line1.webp, width: 600, height: 1300 }
+      - { src: /images/home/line2.webp, width: 600, height: 1218 }
+      - { src: /images/home/line3.webp, width: 600, height: 1122 }
+
+- key: coach
+  name: { ja: Illumenza Coach, en: Illumenza Coach }
+  audience: { ja: コーチの方へ, en: For coaches }
+  tag: { ja: ベータ版, en: Beta }
+  text:
+    ja: 契約、|支払い、|予約を、|ひとつの|リンクで。
+    en: Contracts, payments and bookings, all in one link.
+  color: "#1f5a43"
+  ink: "#fff"
+  button_ink: "#123c2c"
+  url: https://coach.illumenza.dev
+  screen:
+    frame: browser
+    ratio: 1280/1000
+    label:
+      ja: 公開ページと、お客様の管理画面
+      en: the public page and the client management screen
+    images:
+      - { src: /images/home/coach1.webp, width: 1280, height: 1060 }
+      - { src: /images/home/coach2.webp, width: 1280, height: 800 }

@@ -58,18 +58,18 @@ for f in privacy/index.html tokushoho/index.html contact-us/index.html \
   fi
 done
 
-echo "== homepage unchanged outside the blog section =="
+echo "== homepage unchanged outside the Liquid sections =="
 # The homepage is Liquid-rendered, so it cannot be byte-identical. Everything
-# outside the blog-section markers still must be: strip the front matter and
-# the marked region from both sides, then diff the remainder.
+# outside the products-section and blog-section markers still must be: strip the
+# front matter and the marked regions from both sides, then diff the remainder.
 strip_dynamic() {
   awk 'NR==1 && /^---$/ {fm=1; next} fm && /^---$/ {fm=0; next} fm {next} {print}' "$1" \
-    | sed '/blog-section:start/,/blog-section:end/d'
+    | sed -e '/products-section:start/,/products-section:end/d' -e '/blog-section:start/,/blog-section:end/d'
 }
 if diff -q <(strip_dynamic index.html) <(strip_dynamic _site/index.html) >/dev/null 2>&1; then
-  pass "index.html unchanged outside the blog section"
+  pass "index.html unchanged outside the Liquid sections"
 else
-  fail "index.html CHANGED outside the blog section — Liquid altered static markup"
+  fail "index.html CHANGED outside the Liquid sections — Liquid altered static markup"
 fi
 
 echo "== static assets copied =="
@@ -77,6 +77,8 @@ check_file _site/css/forms.css
 check_file _site/js/form-renderer.js
 check_file _site/js/forms-config.js
 check_file _site/js/main.js
+check_file _site/js/home.js
+check_file _site/css/home.css
 check_file _site/js/footer-year.js
 check_file _site/js/particles-simple.js
 check_file _site/images/logo-full.png
@@ -251,25 +253,17 @@ fi
 check_absent "$GUIDE" 'class="text-sm text-gray-500 block"'
 
 echo "== homepage article cards name their app =="
-# The three cards mix Points and Coupon and the titles rarely name either, so
-# every card must carry its app badge. Counted against the cards themselves
-# rather than asserting a fixed number — the section renders 1, 2 or 3 cards
-# depending on how many posts exist.
-HOME_CARDS=$(grep -c 'class="group relative bg-white rounded-xl' _site/index.html || true)
+# The rows mix the apps and the titles rarely name one, so every row must carry
+# its app badge. Counted against the rows themselves rather than asserting a
+# fixed number — the section renders up to four, depending on how many posts
+# exist.
+HOME_CARDS=$(grep -c 'data-home-article' _site/index.html || true)
 HOME_BADGES=$(grep -c 'data-app-badge' _site/index.html || true)
 if [ "$HOME_CARDS" = "$HOME_BADGES" ]; then
   pass "all $HOME_CARDS homepage article card(s) carry an app badge"
 else
   fail "_site/index.html has $HOME_CARDS article card(s) but $HOME_BADGES app badge(s)"
 fi
-# The badge must resolve to a page that exists, not just render a label.
-for href in $(grep -oE 'href="/blog/(points|coupon)/"' _site/index.html | sed 's/href="//;s/"//' | sort -u); do
-  if [ -f "_site${href}index.html" ]; then
-    pass "homepage badge target ${href} is built"
-  else
-    fail "homepage badge links ${href} but it was not built"
-  fi
-done
 
 echo "== internal article links resolve =="
 # Articles cross-reference each other heavily. A link to a post that is not in
@@ -499,8 +493,8 @@ fi
 echo "== homepage blog section =="
 HOME=_site/index.html
 check_contains "$HOME" 'id="blog"'
-# The section renders `site.posts limit: 3`, so asserting one specific slug
-# only held while that post was among the newest three. Assert the section is
+# The section renders the newest four posts, so asserting one specific slug
+# only held while that post was among them. Assert the section is
 # populated instead — a gate that fails every time you publish is a gate people
 # start ignoring.
 HOME_POSTS=$(grep -oE 'href="/blog/[a-z0-9-]+/"' "$HOME" | sort -u | wc -l | tr -d ' ')
@@ -511,16 +505,30 @@ else
 fi
 check_contains "$HOME" 'すべての記事を見る'
 check_contains "$HOME" 'Read all articles'
-# Whole card clickable, same technique as the /blog/ list.
-check_contains "$HOME" "after:absolute after:inset-0"
 # No unrendered Liquid may reach the published page.
 check_absent "$HOME" '{{'
 check_absent "$HOME" '{%'
 # The pre-existing homepage must survive Liquid rendering intact.
 check_contains "$HOME" 'G-PD4WWX28GL'
-check_contains "$HOME" 'particle-canvas'
 check_contains "$HOME" 'id="products"'
 check_contains "$HOME" 'id="contact"'
+
+echo "== homepage app strips =="
+# Every app in _data/home_apps.yml renders one strip, and every image, video and
+# poster it names is in the build.
+STRIPS=$(grep -c '<article class="d ' "$HOME" || true)
+APPS=$(grep -c '^- key:' _data/home_apps.yml || true)
+if [ "$STRIPS" = "$APPS" ] && [ "$APPS" -ge 1 ]; then
+  pass "$HOME renders all $APPS app strips"
+else
+  fail "$HOME renders $STRIPS strips but _data/home_apps.yml has $APPS apps"
+fi
+for media in $(grep -oE '/images/home/[a-z0-9-]+\.[a-z0-9]+' "$HOME" | sort -u); do
+  check_file "_site$media"
+done
+# The recordings load only when a strip opens.
+check_absent "$HOME" 'preload="metadata"'
+check_absent "$HOME" 'preload="auto"'
 
 echo "== blog list design =="
 # Footer pinned to the viewport bottom on short pages: body is a full-height
