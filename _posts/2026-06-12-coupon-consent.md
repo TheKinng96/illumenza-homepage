@@ -3,7 +3,7 @@ title: "スピン前に見せる同意文と、プライバシーURLをどこで
 date: 2026-06-12 09:00:00 +0900
 tags: [クーポン, カラーミーショップ, キャンペーン]
 description: "同意チェックの文言は%テキスト%でリンク箇所を指定します。指定しないと全文がリンクになる仕様と、配信同意を含めておく理由を説明します。設定画面を確認しながら、判断の基準と実際の手順を順に整理します。"
-ogImage: /images/points.webp
+ogImage: /images/coupon.webp
 app: coupon
 section: forms
 verified: 2026-08-03

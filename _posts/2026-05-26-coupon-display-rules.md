@@ -3,7 +3,7 @@ title: "ルーレットを誰に、どのページで、いつ出すかを決め
 date: 2026-05-26 11:30:00 +0900
 tags: [クーポン, カラーミーショップ, キャンペーン]
 description: "表示対象・表示ページ・表示遅延・スクロール時に表示の4つで出方が決まります。全ページに出すときほど絞る条件が要る理由を説明します。設定画面を確認しながら、判断の基準と実際の手順を順に整理します。"
-ogImage: /images/points.webp
+ogImage: /images/coupon.webp
 app: coupon
 section: campaigns
 verified: 2026-08-03

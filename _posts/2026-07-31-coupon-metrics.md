@@ -3,7 +3,7 @@ title: "表示回数・スピン数・CVR・引き換え数という4つの数�
 date: 2026-07-31 08:30:00 +0900
 tags: [クーポン, カラーミーショップ, キャンペーン]
 description: "ダッシュボードの4つは上から順に絞り込まれる関係です。どこで落ちているかを見つけ、次に直す設定を決める順番を説明します。設定画面を確認しながら、判断の基準と実際の手順を順に整理します。"
-ogImage: /images/points.webp
+ogImage: /images/coupon.webp
 app: coupon
 section: insights
 verified: 2026-08-03

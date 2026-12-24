@@ -3,7 +3,7 @@ title: "うまくいったキャンペーンを複製して、次のキャンペ
 date: 2026-07-29 14:00:00 +0900
 tags: [クーポン, カラーミーショップ, キャンペーン]
 description: "設定項目が多いぶん複製の効果は大きくなります。向いている場面と、複製したあとに必ず見直すべき3つの項目を説明します。設定画面を確認しながら、判断の基準と実際の手順を順に整理します。"
-ogImage: /images/points.webp
+ogImage: /images/coupon.webp
 app: coupon
 section: campaigns
 verified: 2026-08-03
