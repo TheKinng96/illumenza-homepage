@@ -3,7 +3,7 @@ title: "CSVの行数は参加回数です、人数を出すには重複を除い
 date: 2026-07-22 13:30:00 +0900
 tags: [クーポン, カラーミーショップ, キャンペーン]
 description: "参加ごとに1行になるため、人数を数えるには重複を除く必要があります。キャンペーン別集計には便利な理由と、数え方の手順を説明します。設定画面を確認しながら、判断の基準と実際の手順を順に整理します。"
-ogImage: /images/points.webp
+ogImage: /images/coupon.webp
 app: coupon
 section: participants
 verified: 2026-08-03
