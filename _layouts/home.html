@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+{%- comment -%}
+  The homepage, once per language: index.html (/) and en/index.html (/en/) hold
+  only their language and meta texts. Write a text that differs by language on
+  one line as {% raw %}{% if en %}English{% else %}日本語{% endif %}{% endraw %}; script/check-build.sh resolves that
+  form and diffs the rest of this file against both built pages.
+{%- endcomment -%}
+{%- assign en = false -%}
+{%- if page.lang == 'en' -%}{%- assign en = true -%}{%- endif %}
+<html lang="{% if en %}en{% else %}ja{% endif %}">
+<head>
+    <meta charset="UTF-8">
+    <script>
+        (function () {
+            // Old links to the English page: /?lang=en. Before first paint.
+            var query = new URLSearchParams(location.search);
+            if (location.pathname === '/' && query.get('lang') === 'en') {
+                query.delete('lang');
+                var rest = query.toString();
+                location.replace('/en/' + (rest ? '?' + rest : '') + location.hash);
+                return;
+            }
+            // /privacy/ and /tokushoho/ show the language of the homepage last read.
+            try { localStorage.setItem('preferredLanguage', document.documentElement.lang); } catch (e) { /* storage blocked */ }
+        })();
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- head-section:start -->
+    {%- assign og_image = page.ogImage | absolute_url %}
+    <title>{{ page.title | escape }}</title>
+    <meta name="description" content="{{ page.description | escape }}">
+    <link rel="canonical" href="{{ page.url | absolute_url }}">
+    <link rel="alternate" hreflang="ja" href="{{ '/' | absolute_url }}">
+    <link rel="alternate" hreflang="en" href="{{ '/en/' | absolute_url }}">
+    <link rel="alternate" hreflang="x-default" href="{{ '/' | absolute_url }}">
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Illumenza">
+    <meta property="og:url" content="{{ page.url | absolute_url }}">
+    <meta property="og:title" content="{{ page.title | escape }}">
+    <meta property="og:description" content="{{ page.description | escape }}">
+    <meta property="og:image" content="{{ og_image }}">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:locale" content="{% if en %}en_US{% else %}ja_JP{% endif %}">
+    <meta property="og:locale:alternate" content="{% if en %}ja_JP{% else %}en_US{% endif %}">
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{{ page.title | escape }}">
+    <meta name="twitter:description" content="{{ page.description | escape }}">
+    <meta name="twitter:image" content="{{ og_image }}">
+
+    {% include home-jsonld.html %}
+    <!-- head-section:end -->
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="/images/logo-short.png">
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=LINE+Seed+JP:wght@400;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="/css/home.css">
+    <noscript>
+        <style>
+            /* Without JavaScript every strip is shown open, with its still. */
+            .op { display: none; }
+            .strips { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 600px), 1fr)); height: auto; }
+            .d, .browser.d { height: 640px; }
+            .tx { opacity: 1; visibility: visible; }
+            .ph { left: 73%; top: 34px; scale: 1; }
+            .browser .ph { left: 47%; top: 90px; scale: 1; }
+            .ph video { display: none; }
+            @media (max-width: 1000px) {
+                .ph { left: 50%; top: 218px; }
+                .browser .ph { left: 20px; top: 236px; }
+            }
+        </style>
+    </noscript>
+
+    <!-- Google Analytics -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-PD4WWX28GL"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-PD4WWX28GL');
+    </script>
+</head>
+<body id="top">
+    <header class="hd w">
+        <a href="{{ page.url }}"><img src="/images/home/logo.webp" width="438" height="136" alt="Illumenza"></a>
+        <nav>
+            <a href="#blog">{% if en %}Articles{% else %}記事{% endif %}</a>
+            <a href="#contact">{% if en %}Contact{% else %}お問い合わせ{% endif %}</a>
+        </nav>
+        <a id="lang-toggle" {% if en %}href="/" hreflang="ja" lang="ja">日本語{% else %}href="/en/" hreflang="en" lang="en">English{% endif %}</a>
+    </header>
+
+    <main>
+        <section class="hello">
+            <div class="w">
+                <h1 id="apps-title">
+                    {% if en %}Making apps for your shop.{% else %}<span class="nb">お店のためのアプリを、</span><span class="nb">つくっています。</span>{% endif %}
+                </h1>
+            </div>
+        </section>
+
+        <!-- products-section:start -->
+        {%- comment -%}
+          The strips come from _data/home_apps.yml; releasing an app is a change
+          there, not here. script/check-build.sh diffs everything outside the
+          products-section and blog-section markers against the built output, so
+          the rest of the homepage is still guaranteed byte-identical.
+        {%- endcomment %}
+        <section class="strips" id="products" aria-labelledby="apps-title">
+            {%- for app in site.data.home_apps %}
+            {%- assign screen = app.screen %}
+            <article class="d {{ screen.frame }}" style="--c:{{ app.color }};{% if app.ink %}--k:{{ app.ink }};{% endif %}--a:{{ screen.ratio }}">
+                <button type="button" class="op" aria-expanded="false" aria-controls="app-{{ app.key }}">
+                    <span class="nm">{% include bilingual.html t=app.name %}</span>
+                    {%- if app.tag %}
+                    <span class="tag">{% include bilingual.html t=app.tag %}</span>
+                    {%- endif %}
+                </button>
+                <div class="tx" id="app-{{ app.key }}">
+                    <span class="fo">{% include bilingual.html t=app.audience %}</span>
+                    {%- if app.tag %}
+                    <span class="tag">{% include bilingual.html t=app.tag %}</span>
+                    {%- endif %}
+                    <h2>{% include bilingual.html t=app.name %}</h2>
+                    <p>{% include bilingual.html t=app.text %}</p>
+                    {%- if app.url %}
+                    <div class="act"{% if app.ink %} style="--act:{{ app.ink }};--actink:{{ app.button_ink }}"{% endif %}>
+                        <a class="btn" href="{{ app.url }}" target="_blank" rel="noopener">{% if en %}Learn more{% else %}くわしく見る{% endif %}</a>
+                        {%- if app.demo_url %}
+                        <a class="btn line" href="{{ app.demo_url }}" target="_blank" rel="noopener">{% if en %}Try the demo{% else %}デモを試す{% endif %}</a>
+                        {%- endif %}
+                    </div>
+                    {%- endif %}
+                </div>
+                <div class="ph">
+                    <div class="s">
+                        <p class="vh">{% if en %}Real screens from {{ app.name.en | escape }}: {{ screen.label.en }}{% else %}{{ app.name.ja | remove: '|' }}の実際の画面。{{ screen.label.ja }}{% endif %}</p>
+                        {%- if screen.video %}
+                        <video muted playsinline preload="none" poster="{{ screen.poster }}" src="{{ screen.video }}" aria-hidden="true"></video>
+                        <noscript><img class="on" src="{{ screen.poster }}" alt=""></noscript>
+                        {%- else %}
+                        {%- for image in screen.images %}
+                        <img{% if forloop.first %} class="on"{% endif %} src="{{ image.src }}" width="{{ image.width }}" height="{{ image.height }}" alt="">
+                        {%- endfor %}
+                        {%- endif %}
+                    </div>
+                </div>
+                <button type="button" class="cl"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg><span class="vh">{% if en %}Close{% else %}閉じる{% endif %}</span></button>
+            </article>
+            {%- endfor %}
+        </section>
+        <!-- products-section:end -->
+
+        <!-- blog-section:start -->
+        {%- assign visible_posts = site.posts | where_exp: "p", "p.hidden != true" %}
+        {%- if visible_posts.size > 0 %}
+        <section class="sec" id="blog">
+            <div class="w">
+                <h2>{% if en %}Tips for your shop{% else %}お店で使えるヒント{% endif %}</h2>
+                <div class="art">
+                    {%- comment -%}
+                      The titles rarely name the product they are about, so each
+                      row carries its app's label from _data/apps.yml.
+                    {%- endcomment %}
+                    {%- for post in visible_posts limit: 4 %}
+                    {%- assign app = site.data.apps[post.app] %}
+                    <a href="{{ post.url }}" data-home-article>
+                        <small>{% if app %}<span data-app-badge>{% if en %}{{ app.label_en | default: app.label }}{% else %}{{ app.label }}{% endif %}</span>{% endif %}<time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: '%Y-%m-%d' }}</time></small>
+                        <b lang="ja">{{ post.title | escape }}</b>
+                        <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+                    </a>
+                    {%- endfor %}
+                </div>
+                <a class="btn line" href="/blog/">{% if en %}Read all articles{% else %}すべての記事を見る{% endif %}</a>
+            </div>
+        </section>
+        {%- endif %}
+        <!-- blog-section:end -->
+
+        <section class="sec talk" id="contact">
+            <div class="w">
+                <div>
+                    <h2>
+                        {% if en %}Talk directly to the person who makes them.{% else %}作っている人に、<span class="nb">直接聞けます。</span>{% endif %}
+                    </h2>
+                    <p id="about">
+                        {% if en %}Illumenza is built and run by one person, Gen. Feel free to ask about anything.{% else %}Illumenzaは、Genが個人で開発・運営しています。どんなことでも、お気軽にどうぞ。{% endif %}
+                    </p>
+                    <div class="act">
+                        <a class="btn" href="/contact-us/">{% if en %}Get in touch{% else %}相談する{% endif %}</a>
+                    </div>
+                </div>
+                <!-- The logo's "i", waving. -->
+                <svg class="i-man" viewBox="0 0 100 190" aria-hidden="true"><path class="arm" d="M70 92L104 34" stroke="#0a78d6" stroke-width="17" stroke-linecap="round"/><path d="M0 78a8 8 0 0 1 8-8h40a30 30 0 0 1 30 30v84a6 6 0 0 1-6 6H26a6 6 0 0 1-6-6v-72H8a8 8 0 0 1-8-8z" fill="#0a8fe6"/><path d="M20 128c34 0 58 14 58 56a6 6 0 0 1-6 6H26a6 6 0 0 1-6-6z" fill="#0a6fd1"/><circle class="head" cx="44" cy="31" r="30" fill="#0fb2ee"/></svg>
+            </div>
+        </section>
+    </main>
+
+    <footer class="foot">
+        <div class="w">
+            <b>Illumenza</b>
+            <a href="/blog/">{% if en %}Articles{% else %}記事{% endif %}</a>
+            <a href="/privacy/">{% if en %}Privacy Policy{% else %}プライバシーポリシー{% endif %}</a>
+            <a href="/tokushoho/">{% if en %}Legal Notice (SCT Act){% else %}特定商取引法に基づく表記{% endif %}</a>
+            <a href="https://github.com/thekinng96" target="_blank" rel="noopener">GitHub</a>
+            <a href="https://www.linkedin.com/in/gen-thekinng96/" target="_blank" rel="noopener">LinkedIn</a>
+            <a href="https://www.wantedly.com/id/fengyuan_yap" target="_blank" rel="noopener">Wantedly</a>
+            <span>&copy; <span class="copyright-year">2026</span> Illumenza</span>
+        </div>
+    </footer>
+
+    <script src="/js/footer-year.js"></script>
+    <script src="/js/home.js"></script>
+</body>
+</html>

@@ -177,6 +177,7 @@
     <script>
         const lang = localStorage.getItem('preferredLanguage') || 'ja';
         document.documentElement.setAttribute('lang', lang);
+        if (lang === 'en') document.querySelectorAll('a[href="/"]').forEach(a => { a.href = '/en/'; });
     </script>
 </body>
 </html>

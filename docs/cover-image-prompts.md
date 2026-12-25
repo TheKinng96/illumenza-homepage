@@ -2,7 +2,7 @@
 
 One prompt per published article, 44 in total.
 
-Today every post carries `ogImage: /images/points.webp` or `/images/coupon.png`,
+Today every post carries `ogImage: /images/points.webp` or `/images/coupon.webp`,
 so all 26 Points articles share one social card and all 18 Coupon articles share
 another. The list page shows no card image at all, because it reads `thumbnail`
 then `heroImage` and no post sets either. These prompts exist to fix both.

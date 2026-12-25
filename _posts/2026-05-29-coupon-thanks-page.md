@@ -3,7 +3,7 @@ title: "注文完了ページ限定にすると、フォーム入力なしで参
 date: 2026-05-29 08:30:00 +0900
 tags: [クーポン, カラーミーショップ, キャンペーン]
 description: "注文完了ページではお客様情報が自動入力され、フォームが非表示になります。入力の手間がゼロになる仕組みと、その場合の文言を説明します。設定画面を確認しながら、判断の基準と実際の手順を順に整理します。"
-ogImage: /images/points.webp
+ogImage: /images/coupon.webp
 app: coupon
 section: campaigns
 verified: 2026-08-03

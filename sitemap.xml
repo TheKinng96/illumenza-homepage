@@ -11,13 +11,26 @@ layout: null
 -->
 {%- comment -%} `hidden: true` posts are unlisted and noindex — keep them out of the sitemap. {%- endcomment -%}
 {%- assign visible_posts = site.posts | where_exp: "p", "p.hidden != true" %}
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+{%- comment -%}
+  The homepage lists the newest posts, so it changes when one is published.
+  Set home_edited to the day its own texts or apps last changed.
+{%- endcomment -%}
+{%- assign home_edited = '2026-12-25' -%}
+{%- assign home_lastmod = visible_posts.first.date | date: '%Y-%m-%d' -%}
+{%- if home_edited > home_lastmod -%}{%- assign home_lastmod = home_edited -%}{%- endif -%}
+{%- assign home_urls = "/,/en/" | split: "," %}
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  {%- for home_url in home_urls %}
   <url>
-    <loc>{{ '/' | absolute_url }}</loc>
-    <lastmod>2025-07-30</lastmod>
+    <loc>{{ home_url | absolute_url }}</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="{{ '/' | absolute_url }}"/>
+    <xhtml:link rel="alternate" hreflang="en" href="{{ '/en/' | absolute_url }}"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="{{ '/' | absolute_url }}"/>
+    <lastmod>{{ home_lastmod }}</lastmod>
     <changefreq>monthly</changefreq>
     <priority>1.0</priority>
   </url>
+  {%- endfor %}
   <url>
     <loc>{{ '/blog/' | absolute_url }}</loc>
     {%- if visible_posts.first %}
@@ -27,9 +40,12 @@ layout: null
     <priority>0.9</priority>
   </url>
   {%- for post in visible_posts %}
+  {%- assign post_lastmod = post.date | date: '%Y-%m-%d' %}
+  {%- assign verified = post.verified | date: '%Y-%m-%d' %}
+  {%- if verified > post_lastmod %}{% assign post_lastmod = verified %}{% endif %}
   <url>
     <loc>{{ post.url | absolute_url }}</loc>
-    <lastmod>{{ post.verified | default: post.date | date: '%Y-%m-%d' }}</lastmod>
+    <lastmod>{{ post_lastmod }}</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>

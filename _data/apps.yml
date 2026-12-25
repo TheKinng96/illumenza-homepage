@@ -7,12 +7,16 @@
 # `url` is the no-JS route into that app's articles. It must be a page that
 # exists — blog-filter.js intercepts the click, but a reader with JavaScript
 # off follows it for real.
+#
+# `label_en` is the label on the homepage in English; the blog is Japanese only.
 points:
   label: 会員ステージ
   url: /blog/points/
 coupon:
   label: クーポン
+  label_en: Coupon
   url: /blog/coupon/
 reviews:
   label: レビュー
+  label_en: Reviews
   url: /blog/reviews/

@@ -3,7 +3,7 @@ title: "スピン前フォームの項目は、増やすほど参加率が下が
 date: 2026-06-05 18:00:00 +0900
 tags: [クーポン, カラーミーショップ, キャンペーン]
 description: "メールアドレス・名前・電話番号を個別に有効化できます。項目数と参加率の関係と、集めた情報を実際に使うかから逆算する方法を説明します。設定画面を確認しながら、判断の基準と実際の手順を順に整理します。"
-ogImage: /images/points.webp
+ogImage: /images/coupon.webp
 app: coupon
 section: forms
 verified: 2026-08-03

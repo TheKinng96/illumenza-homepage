@@ -3,7 +3,7 @@ title: "キャンペーンの目的は、3つのテンプレートから先に�
 date: 2026-05-20 13:30:00 +0900
 tags: [クーポン, カラーミーショップ, キャンペーン]
 description: "売上アップ・メール収集・リピート促進の3つは、当選確率も表示ページも参加制限も違います。目的を先に決めると設定がほぼ決まる理由を説明します。"
-ogImage: /images/points.webp
+ogImage: /images/coupon.webp
 app: coupon
 section: campaigns
 verified: 2026-08-03

@@ -3,7 +3,7 @@ title: "開始日と終了日で自動的に切り替わる、キャンペーン
 date: 2026-07-24 09:00:00 +0900
 tags: [クーポン, カラーミーショップ, キャンペーン]
 description: "下書き・スケジュール済み・運用中・終了は日付で自動的に切り替わります。並び順が優先順位になる仕組みと、同時に動かせる数を説明します。設定画面を確認しながら、判断の基準と実際の手順を順に整理します。"
-ogImage: /images/points.webp
+ogImage: /images/coupon.webp
 app: coupon
 section: campaigns
 verified: 2026-08-03

@@ -1,0 +1,7 @@
+{%- comment -%} A text from _data/home_apps.yml in the page's language. {%- endcomment -%}
+{%- if page.lang == 'en' -%}
+{{ include.t.en | escape }}
+{%- else -%}
+{%- assign phrases = include.t.ja | escape | split: "|" -%}
+{%- if phrases.size > 1 %}{% for phrase in phrases %}<span class="nb">{{ phrase }}</span>{% endfor %}{% else %}{{ phrases[0] }}{% endif -%}
+{%- endif -%}

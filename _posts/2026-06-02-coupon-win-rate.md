@@ -3,7 +3,7 @@ title: "当選確率とクーポンのモードで、配る原資をコントロ
 date: 2026-06-02 16:00:00 +0900
 tags: [クーポン, カラーミーショップ, キャンペーン]
 description: "ルーレットは10区画で、当たりごとに確率と最大当選回数を設定します。既存クーポンと都度発行の違いと、コードの重複利用を防ぐ仕組みを説明します。"
-ogImage: /images/points.webp
+ogImage: /images/coupon.webp
 app: coupon
 section: prizes
 verified: 2026-08-03

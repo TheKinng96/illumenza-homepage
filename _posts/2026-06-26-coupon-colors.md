@@ -3,7 +3,7 @@ title: "ルーレットの色を10区画それぞれ個別に決めるときの�
 date: 2026-06-26 18:00:00 +0900
 tags: [クーポン, カラーミーショップ, キャンペーン]
 description: "背景・枠線・ポインターに加えて、区画ごとの色と文字色を設定できます。読みやすさを保つ配色の順番と、テーマ変更で上書きされる点を説明します。設定画面を確認しながら、判断の基準と実際の手順を順に整理します。"
-ogImage: /images/points.webp
+ogImage: /images/coupon.webp
 app: coupon
 section: appearance
 verified: 2026-08-03

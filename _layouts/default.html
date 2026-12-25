@@ -66,6 +66,10 @@
   </style>
 
   {% if page.layout == 'post' %}
+  {%- comment -%} `verified` is a bare date, and can be earlier than publication. {%- endcomment -%}
+  {%- assign published_day = page.date | date: '%Y-%m-%d' -%}
+  {%- assign modified = page.verified | date: '%Y-%m-%d' -%}
+  {%- if modified > published_day -%}{%- assign modified = page.verified -%}{%- else -%}{%- assign modified = page.date -%}{%- endif %}
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -74,7 +78,7 @@
     "description": {{ meta_desc | strip_newlines | jsonify }},
     "image": {{ og_image | jsonify }},
     "datePublished": "{{ page.date | date_to_xmlschema }}",
-    "dateModified": "{{ page.verified | default: page.date | date_to_xmlschema }}",
+    "dateModified": "{{ modified | date_to_xmlschema }}",
     "inLanguage": "ja",
     "mainEntityOfPage": { "@type": "WebPage", "@id": {{ page.url | absolute_url | jsonify }} },
     "author": { "@type": "Organization", "name": "Illumenza", "url": "https://illumenza.dev" },

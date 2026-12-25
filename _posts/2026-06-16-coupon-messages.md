@@ -3,7 +3,7 @@ title: "当選・ハズレ・リマインダーのメッセージを、それぞ
 date: 2026-06-16 11:30:00 +0900
 tags: [クーポン, カラーミーショップ, キャンペーン]
 description: "%value%で当選内容を差し込めます。コピーボタンやリマインダーを含め、スピン後に出る文言を書く順番と注意点を説明します。設定画面を確認しながら、判断の基準と実際の手順を順に整理します。"
-ogImage: /images/points.webp
+ogImage: /images/coupon.webp
 app: coupon
 section: forms
 verified: 2026-08-03

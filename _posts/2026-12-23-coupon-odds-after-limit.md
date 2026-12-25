@@ -3,7 +3,7 @@ title: "クーポンが上限に達すると、当選確率はどう変わる？
 date: 2026-12-23 09:00:00 +0900
 tags: [クーポン, カラーミーショップ, キャンペーン]
 description: "最大当選回数に達したクーポンの当選確率は0%になり、その分は「はずれ」か別のクーポンに移ります。20%OFFがなくなった場合の数字の変化、「ハズレなし」の使い方、設定した確率と実際の結果がずれて見える理由を説明します。"
-ogImage: /images/points.webp
+ogImage: /images/coupon.webp
 app: coupon
 section: prizes
 verified: 2026-12-15

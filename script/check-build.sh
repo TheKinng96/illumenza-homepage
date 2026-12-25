@@ -45,8 +45,8 @@ listed_posts() {
 }
 
 echo "== existing pages pass through unchanged =="
-# index.html is deliberately excluded: it carries front matter so it can list
-# recent posts, and is checked separately below. Every other pre-existing page
+# The homepage is deliberately excluded: it is rendered from _layouts/home.html
+# and is checked separately below. Every other pre-existing page
 # has no front matter, so Jekyll must copy it byte-for-byte.
 for f in privacy/index.html tokushoho/index.html contact-us/index.html \
          coupon/contact-us/index.html coupon/uninstall/index.html \
@@ -58,25 +58,41 @@ for f in privacy/index.html tokushoho/index.html contact-us/index.html \
   fi
 done
 
-echo "== homepage unchanged outside the blog section =="
-# The homepage is Liquid-rendered, so it cannot be byte-identical. Everything
-# outside the blog-section markers still must be: strip the front matter and
-# the marked region from both sides, then diff the remainder.
+echo "== homepages unchanged outside the Liquid sections =="
+# / and /en/ are rendered from _layouts/home.html, so they cannot be
+# byte-identical to it. Everything outside the head, products and blog markers
+# still must be, once each `{% if en %}…{% else %}…{% endif %}` is resolved to
+# the page's language: do that to the layout, cut the marked regions from both
+# sides, then diff the remainder. The layout's opening comment and assigns, down
+# to <html>, render to nothing and are cut too.
 strip_dynamic() {
-  awk 'NR==1 && /^---$/ {fm=1; next} fm && /^---$/ {fm=0; next} fm {next} {print}' "$1" \
-    | sed '/blog-section:start/,/blog-section:end/d'
+  sed -e '/head-section:start/,/head-section:end/d' \
+      -e '/products-section:start/,/products-section:end/d' \
+      -e '/blog-section:start/,/blog-section:end/d' "$1" | sed -n '/^<html/,$p'
 }
-if diff -q <(strip_dynamic index.html) <(strip_dynamic _site/index.html) >/dev/null 2>&1; then
-  pass "index.html unchanged outside the blog section"
-else
-  fail "index.html CHANGED outside the blog section — Liquid altered static markup"
-fi
+# layout_in <1 for English, 2 for Japanese> <page url>
+layout_in() {
+  strip_dynamic _layouts/home.html \
+    | perl -pe "s/\{% if en %\}(.*?)\{% else %\}(.*?)\{% endif %\}/\$$1/g; s#\{\{ page\.url \}\}#$2#g"
+}
+check_home() {
+  if diff <(layout_in "$2" "$3") <(strip_dynamic "$1"); then
+    pass "$1 matches _layouts/home.html outside the Liquid sections"
+  else
+    fail "$1 DIFFERS from _layouts/home.html outside the Liquid sections — Liquid altered static markup"
+  fi
+}
+check_home _site/index.html 2 /
+check_home _site/en/index.html 1 /en/
 
 echo "== static assets copied =="
 check_file _site/css/forms.css
 check_file _site/js/form-renderer.js
 check_file _site/js/forms-config.js
-check_file _site/js/main.js
+# The language switch is a link between / and /en/ now, not a script.
+check_no_file _site/js/main.js
+check_file _site/js/home.js
+check_file _site/css/home.css
 check_file _site/js/footer-year.js
 check_file _site/js/particles-simple.js
 check_file _site/images/logo-full.png
@@ -96,8 +112,6 @@ check_contains _layouts/default.html 'cdn.tailwindcss.com?plugins=typography'
 check_contains _layouts/default.html "G-PD4WWX28GL"
 check_contains _layouts/default.html '#0066CC'
 check_contains _layouts/default.html 'application/rss+xml'
-# Blog pages must not load the homepage language toggle.
-check_absent _layouts/default.html 'js/main.js'
 # The points CTA is in the layout so no post can ship without it.
 check_contains _layouts/post.html 'https://points.illumenza.dev'
 
@@ -251,25 +265,17 @@ fi
 check_absent "$GUIDE" 'class="text-sm text-gray-500 block"'
 
 echo "== homepage article cards name their app =="
-# The three cards mix Points and Coupon and the titles rarely name either, so
-# every card must carry its app badge. Counted against the cards themselves
-# rather than asserting a fixed number — the section renders 1, 2 or 3 cards
-# depending on how many posts exist.
-HOME_CARDS=$(grep -c 'class="group relative bg-white rounded-xl' _site/index.html || true)
+# The rows mix the apps and the titles rarely name one, so every row must carry
+# its app badge. Counted against the rows themselves rather than asserting a
+# fixed number — the section renders up to four, depending on how many posts
+# exist.
+HOME_CARDS=$(grep -c 'data-home-article' _site/index.html || true)
 HOME_BADGES=$(grep -c 'data-app-badge' _site/index.html || true)
 if [ "$HOME_CARDS" = "$HOME_BADGES" ]; then
   pass "all $HOME_CARDS homepage article card(s) carry an app badge"
 else
   fail "_site/index.html has $HOME_CARDS article card(s) but $HOME_BADGES app badge(s)"
 fi
-# The badge must resolve to a page that exists, not just render a label.
-for href in $(grep -oE 'href="/blog/(points|coupon)/"' _site/index.html | sed 's/href="//;s/"//' | sort -u); do
-  if [ -f "_site${href}index.html" ]; then
-    pass "homepage badge target ${href} is built"
-  else
-    fail "homepage badge links ${href} but it was not built"
-  fi
-done
 
 echo "== internal article links resolve =="
 # Articles cross-reference each other heavily. A link to a post that is not in
@@ -484,23 +490,29 @@ if [ -z "$DUPES" ]; then pass "no duplicate tag anchor ids"; else fail "duplicat
 
 echo "== homepage links to blog =="
 check_contains _site/index.html 'href="/blog/"'
-# The homepage must stay bilingual.
-check_contains _site/index.html 'lang-jp'
-# Front matter must stay minimal: `layout: null` only. Any real layout would
-# wrap this hand-written document inside another one.
-check_contains index.html 'layout: null'
-check_absent _site/index.html 'layout: null'
-if head -1 index.html | grep -qF -- '---'; then
-  pass "index.html front matter present (required to render recent posts)"
+# The homepage must stay bilingual: one page per language, each linking the
+# other, both from the one layout.
+check_contains _site/index.html '<html lang="ja">'
+check_contains _site/index.html '<a id="lang-toggle" href="/en/"'
+check_contains _site/en/index.html '<html lang="en">'
+check_contains _site/en/index.html '<a id="lang-toggle" href="/"'
+check_contains index.html 'layout: home'
+check_contains en/index.html 'layout: home'
+check_absent _site/index.html 'layout: home'
+
+echo "== search engines and AI assistants =="
+# Meta tags, hreflang, structured data, sitemap targets, llms.txt.
+if python3 script/check-seo.py _site; then
+  pass "SEO checks"
 else
-  fail "index.html lost its front matter — the blog section will not render"
+  fail "SEO checks (see the lines above)"
 fi
 
 echo "== homepage blog section =="
 HOME=_site/index.html
 check_contains "$HOME" 'id="blog"'
-# The section renders `site.posts limit: 3`, so asserting one specific slug
-# only held while that post was among the newest three. Assert the section is
+# The section renders the newest four posts, so asserting one specific slug
+# only held while that post was among them. Assert the section is
 # populated instead — a gate that fails every time you publish is a gate people
 # start ignoring.
 HOME_POSTS=$(grep -oE 'href="/blog/[a-z0-9-]+/"' "$HOME" | sort -u | wc -l | tr -d ' ')
@@ -510,17 +522,33 @@ else
   fail "$HOME blog section rendered no post links"
 fi
 check_contains "$HOME" 'すべての記事を見る'
-check_contains "$HOME" 'Read all articles'
-# Whole card clickable, same technique as the /blog/ list.
-check_contains "$HOME" "after:absolute after:inset-0"
-# No unrendered Liquid may reach the published page.
-check_absent "$HOME" '{{'
-check_absent "$HOME" '{%'
+check_contains _site/en/index.html 'Read all articles'
+# No unrendered Liquid may reach the published pages.
+for page in "$HOME" _site/en/index.html _site/llms.txt; do
+  check_absent "$page" '{{'
+  check_absent "$page" '{%'
+done
 # The pre-existing homepage must survive Liquid rendering intact.
 check_contains "$HOME" 'G-PD4WWX28GL'
-check_contains "$HOME" 'particle-canvas'
 check_contains "$HOME" 'id="products"'
 check_contains "$HOME" 'id="contact"'
+
+echo "== homepage app strips =="
+# Every app in _data/home_apps.yml renders one strip, and every image, video and
+# poster it names is in the build.
+STRIPS=$(grep -c '<article class="d ' "$HOME" || true)
+APPS=$(grep -c '^- key:' _data/home_apps.yml || true)
+if [ "$STRIPS" = "$APPS" ] && [ "$APPS" -ge 1 ]; then
+  pass "$HOME renders all $APPS app strips"
+else
+  fail "$HOME renders $STRIPS strips but _data/home_apps.yml has $APPS apps"
+fi
+for media in $(grep -oE '/images/home/[a-z0-9-]+\.[a-z0-9]+' "$HOME" | sort -u); do
+  check_file "_site$media"
+done
+# The recordings load only when a strip opens.
+check_absent "$HOME" 'preload="metadata"'
+check_absent "$HOME" 'preload="auto"'
 
 echo "== blog list design =="
 # Footer pinned to the viewport bottom on short pages: body is a full-height
