@@ -1,0 +1,38 @@
+---
+layout: null
+---
+{%- assign visible_posts = site.posts | where_exp: "p", "p.hidden != true" -%}
+# Illumenza
+
+> お店のためのアプリをつくっています。カラーミーショップのお店向けの「Illumenza Coupon」「会員ステージ」と、コーチの方向けの「Illumenza Coach」があります。
+> English: Illumenza makes apps for Color Me Shop (カラーミーショップ) stores in Japan and for coaches. English page: {{ '/en/' | absolute_url }}
+
+- 開発・運営：Gen（個人）
+- 料金と機能の詳細は、各アプリのサイトと llms.txt にあります。
+- 会員ステージの「ショップマイル」（マイル）は、カラーミーショップの「ショップポイント」とは別のものです。
+{% for app in site.data.home_apps %}{% if app.url %}
+## {{ app.name.ja | remove: "|" }}{% if app.tag %}（{{ app.tag.ja }}）{% endif %}
+
+{{ app.audience.ja }}。{{ app.text.ja | remove: "|" }}
+
+- [サイト]({{ app.url }})
+{%- if app.demo_url %}
+- [デモ]({{ app.demo_url }})
+{%- endif %}
+- [llms.txt]({{ app.url }}/llms.txt): AIアシスタント向けの詳しい情報
+{% endif %}{% endfor %}
+## 記事
+
+- [記事一覧]({{ '/blog/' | absolute_url }})
+{%- for app in site.data.apps %}
+- [{{ app[1].label }}の記事]({{ app[1].url | absolute_url }})
+{%- endfor %}
+
+## 新しい記事
+{% for post in visible_posts limit: 10 %}
+- [{{ post.title }}]({{ post.url | absolute_url }}): {{ post.description | strip_newlines }}
+{%- endfor %}
+
+## お問い合わせ
+
+- [お問い合わせフォーム]({{ '/contact-us/' | absolute_url }})

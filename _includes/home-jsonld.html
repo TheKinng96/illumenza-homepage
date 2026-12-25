@@ -1,0 +1,62 @@
+{%- comment -%}
+  Structured data for both homepages. An app from _data/home_apps.yml is listed
+  once it has a `url`; one that is coming soon has none and stays out.
+{%- endcomment -%}
+{%- assign text_key = page.lang -%}
+{%- assign released = site.data.home_apps | where_exp: "app", "app.url" -%}
+{%- capture jsonld -%}
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://illumenza.dev/#organization",
+      "name": "Illumenza",
+      "url": "https://illumenza.dev/",
+      "logo": "https://illumenza.dev/images/logo-full.png",
+      "description": {{ page.description | jsonify }},
+      "founder": {
+        "@type": "Person",
+        "name": "Gen",
+        "url": "https://www.linkedin.com/in/gen-thekinng96/"
+      },
+      "sameAs": [
+        "https://github.com/thekinng96",
+        "https://www.linkedin.com/in/gen-thekinng96/",
+        "https://www.wantedly.com/id/fengyuan_yap"
+      ]
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://illumenza.dev/#website",
+      "name": "Illumenza",
+      "url": "https://illumenza.dev/",
+      "inLanguage": ["ja", "en"],
+      "publisher": { "@id": "https://illumenza.dev/#organization" }
+    },
+    {
+      "@type": "ItemList",
+      "itemListElement": [
+        {%- for app in released %}
+        {
+          "@type": "ListItem",
+          "position": {{ forloop.index }},
+          "item": {
+            "@type": "SoftwareApplication",
+            "name": {{ app.name[text_key] | remove: "|" | jsonify }},
+            "url": {{ app.url | jsonify }},
+            "description": {{ app.text[text_key] | remove: "|" | jsonify }},
+            "applicationCategory": "BusinessApplication",
+            "operatingSystem": "Web",
+            "publisher": { "@id": "https://illumenza.dev/#organization" }
+          }
+        }{% unless forloop.last %},{% endunless %}
+        {%- endfor %}
+      ]
+    }
+  ]
+}
+{%- endcapture -%}
+<script type="application/ld+json">
+{{ jsonld | replace: "<", "\u003c" }}
+</script>

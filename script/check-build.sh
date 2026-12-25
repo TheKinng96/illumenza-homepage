@@ -45,8 +45,8 @@ listed_posts() {
 }
 
 echo "== existing pages pass through unchanged =="
-# index.html is deliberately excluded: it carries front matter so it can list
-# recent posts, and is checked separately below. Every other pre-existing page
+# The homepage is deliberately excluded: it is rendered from _layouts/home.html
+# and is checked separately below. Every other pre-existing page
 # has no front matter, so Jekyll must copy it byte-for-byte.
 for f in privacy/index.html tokushoho/index.html contact-us/index.html \
          coupon/contact-us/index.html coupon/uninstall/index.html \
@@ -58,25 +58,39 @@ for f in privacy/index.html tokushoho/index.html contact-us/index.html \
   fi
 done
 
-echo "== homepage unchanged outside the Liquid sections =="
-# The homepage is Liquid-rendered, so it cannot be byte-identical. Everything
-# outside the products-section and blog-section markers still must be: strip the
-# front matter and the marked regions from both sides, then diff the remainder.
+echo "== homepages unchanged outside the Liquid sections =="
+# / and /en/ are rendered from _layouts/home.html, so they cannot be
+# byte-identical to it. Everything outside the head, products and blog markers
+# still must be, once each `{% if en %}…{% else %}…{% endif %}` is resolved to
+# the page's language: do that to the layout, cut the marked regions from both
+# sides, then diff the remainder. The layout's opening comment and assigns, down
+# to <html>, render to nothing and are cut too.
 strip_dynamic() {
-  awk 'NR==1 && /^---$/ {fm=1; next} fm && /^---$/ {fm=0; next} fm {next} {print}' "$1" \
-    | sed -e '/products-section:start/,/products-section:end/d' -e '/blog-section:start/,/blog-section:end/d'
+  sed -e '/head-section:start/,/head-section:end/d' \
+      -e '/products-section:start/,/products-section:end/d' \
+      -e '/blog-section:start/,/blog-section:end/d' "$1" | sed -n '/^<html/,$p'
 }
-if diff -q <(strip_dynamic index.html) <(strip_dynamic _site/index.html) >/dev/null 2>&1; then
-  pass "index.html unchanged outside the Liquid sections"
-else
-  fail "index.html CHANGED outside the Liquid sections — Liquid altered static markup"
-fi
+# layout_in <1 for English, 2 for Japanese> <page url>
+layout_in() {
+  strip_dynamic _layouts/home.html \
+    | perl -pe "s/\{% if en %\}(.*?)\{% else %\}(.*?)\{% endif %\}/\$$1/g; s#\{\{ page\.url \}\}#$2#g"
+}
+check_home() {
+  if diff <(layout_in "$2" "$3") <(strip_dynamic "$1"); then
+    pass "$1 matches _layouts/home.html outside the Liquid sections"
+  else
+    fail "$1 DIFFERS from _layouts/home.html outside the Liquid sections — Liquid altered static markup"
+  fi
+}
+check_home _site/index.html 2 /
+check_home _site/en/index.html 1 /en/
 
 echo "== static assets copied =="
 check_file _site/css/forms.css
 check_file _site/js/form-renderer.js
 check_file _site/js/forms-config.js
-check_file _site/js/main.js
+# The language switch is a link between / and /en/ now, not a script.
+check_no_file _site/js/main.js
 check_file _site/js/home.js
 check_file _site/css/home.css
 check_file _site/js/footer-year.js
@@ -98,8 +112,6 @@ check_contains _layouts/default.html 'cdn.tailwindcss.com?plugins=typography'
 check_contains _layouts/default.html "G-PD4WWX28GL"
 check_contains _layouts/default.html '#0066CC'
 check_contains _layouts/default.html 'application/rss+xml'
-# Blog pages must not load the homepage language toggle.
-check_absent _layouts/default.html 'js/main.js'
 # The points CTA is in the layout so no post can ship without it.
 check_contains _layouts/post.html 'https://points.illumenza.dev'
 
@@ -478,16 +490,22 @@ if [ -z "$DUPES" ]; then pass "no duplicate tag anchor ids"; else fail "duplicat
 
 echo "== homepage links to blog =="
 check_contains _site/index.html 'href="/blog/"'
-# The homepage must stay bilingual.
-check_contains _site/index.html 'lang-jp'
-# Front matter must stay minimal: `layout: null` only. Any real layout would
-# wrap this hand-written document inside another one.
-check_contains index.html 'layout: null'
-check_absent _site/index.html 'layout: null'
-if head -1 index.html | grep -qF -- '---'; then
-  pass "index.html front matter present (required to render recent posts)"
+# The homepage must stay bilingual: one page per language, each linking the
+# other, both from the one layout.
+check_contains _site/index.html '<html lang="ja">'
+check_contains _site/index.html '<a id="lang-toggle" href="/en/"'
+check_contains _site/en/index.html '<html lang="en">'
+check_contains _site/en/index.html '<a id="lang-toggle" href="/"'
+check_contains index.html 'layout: home'
+check_contains en/index.html 'layout: home'
+check_absent _site/index.html 'layout: home'
+
+echo "== search engines and AI assistants =="
+# Meta tags, hreflang, structured data, sitemap targets, llms.txt.
+if python3 script/check-seo.py _site; then
+  pass "SEO checks"
 else
-  fail "index.html lost its front matter — the blog section will not render"
+  fail "SEO checks (see the lines above)"
 fi
 
 echo "== homepage blog section =="
@@ -504,10 +522,12 @@ else
   fail "$HOME blog section rendered no post links"
 fi
 check_contains "$HOME" 'すべての記事を見る'
-check_contains "$HOME" 'Read all articles'
-# No unrendered Liquid may reach the published page.
-check_absent "$HOME" '{{'
-check_absent "$HOME" '{%'
+check_contains _site/en/index.html 'Read all articles'
+# No unrendered Liquid may reach the published pages.
+for page in "$HOME" _site/en/index.html _site/llms.txt; do
+  check_absent "$page" '{{'
+  check_absent "$page" '{%'
+done
 # The pre-existing homepage must survive Liquid rendering intact.
 check_contains "$HOME" 'G-PD4WWX28GL'
 check_contains "$HOME" 'id="products"'
